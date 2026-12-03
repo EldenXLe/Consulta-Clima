@@ -1,6 +1,6 @@
 # Consulta Clima
 
-Aplicação React que mostra o clima da sua localização atual assim que a página abre e permite pesquisar a temperatura e as condições de qualquer cidade.
+Aplicação React que mostra o clima da sua localização assim que a página abre, com previsão para as próximas 24 horas e os próximos 5 dias, e permite pesquisar qualquer cidade do mundo.
 
 ![React](https://img.shields.io/badge/React_18-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
@@ -8,29 +8,40 @@ Aplicação React que mostra o clima da sua localização atual assim que a pág
 
 **Demo:** [consulta-clima-ten.vercel.app](https://consulta-clima-ten.vercel.app)
 
-![Clima da localização atual e busca por cidade](docs/busca.png)
+![Clima atual, detalhes e previsão](docs/app.jpg)
 
 ## Funcionalidades
 
-- **Clima da localização atual:** usa a Geolocation API do navegador (com permissão do usuário) para buscar cidade, temperatura e descrição do tempo.
-- **Busca por cidade:** pelo botão ou pela tecla Enter.
-- **Tratamento de erros:** avisa quando a cidade não existe, quando a geolocalização é negada ou quando a API está indisponível.
-- **Respostas em português**, com temperatura em °C.
+- **Clima da localização atual:** usa a Geolocation API do navegador (com permissão) e um botão para atualizar a localização a qualquer momento.
+- **Busca por cidade** pelo botão ou pela tecla Enter.
+- **Clima atual completo:** temperatura, sensação térmica, mínima/máxima, umidade, vento (velocidade e direção), pressão, visibilidade, nascer e pôr do sol, sempre no horário local da cidade.
+- **Previsão:** próximas 24 horas (de 3 em 3 horas) e próximos 5 dias, com chance de chuva e barra de variação de temperatura.
+- **°C / °F** com um clique, sem nova requisição (a preferência fica salva).
+- **Buscas recentes:** as últimas 5 cidades ficam salvas e a última é carregada ao abrir a página.
+- **Fundo dinâmico** conforme o tempo (sol, nuvens, chuva, tempestade, neve) e se é dia ou noite.
+- **Tratamento de erros:** cidade inexistente, localização negada, chave inválida e falta de conexão, com mensagens em português.
+- Layout responsivo (celular e desktop) e acessível (rótulos, `aria-*`, navegação por teclado).
 
 ## Tecnologias
 
-- React 18 (Create React App), com hooks (`useState`, `useEffect`) e um hook customizado `useGeolocation`
-- Tailwind CSS 3
-- Fetch API para a [OpenWeather Current Weather API](https://openweathermap.org/current)
+- React 18 (Create React App), com hooks customizados `useGeolocation` e `usePersistente` (localStorage)
+- Tailwind CSS 3 e react-icons
+- Fetch API para a OpenWeather: [Current Weather](https://openweathermap.org/current) e [5 day forecast](https://openweathermap.org/forecast5), ambas do plano gratuito
+- Jest + Testing Library
 
 ## Estrutura
 
 ```
 src/
-├── App.js                 # Tela principal: localização atual e busca
-├── hooks/useGeolocation.js
-├── services/clima.js      # Chamada à API e tratamento das respostas de erro
-└── components/icones.js   # Ícones (react-icons)
+├── App.js                    # Estado da busca, tema e layout da página
+├── components/
+│   ├── Busca.js              # Campo de busca, botão de localização e buscas recentes
+│   ├── ClimaAtual.js         # Cartão principal e detalhes do clima atual
+│   └── Previsao.js           # Próximas 24 horas e próximos dias
+├── hooks/
+│   ├── useGeolocation.js
+│   └── usePersistente.js
+└── services/clima.js         # Chamadas à API, erros, agrupamento da previsão e formatações
 ```
 
 ## Como executar
@@ -45,7 +56,7 @@ cp .env.example .env      # e coloque sua chave em REACT_APP_OPENWEATHER_API_KEY
 npm start
 ```
 
-Acesse `http://localhost:3000`.
+Acesse `http://localhost:3000`. Para rodar os testes: `npm test`.
 
 ### Variáveis de ambiente
 

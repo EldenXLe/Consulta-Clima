@@ -1,27 +1,31 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+
+const MENSAGENS = {
+  1: 'Permissão de localização negada. Pesquise uma cidade ou libere o acesso no navegador.',
+  2: 'Não foi possível determinar sua localização.',
+  3: 'Tempo esgotado ao obter sua localização.',
+};
 
 function useGeolocation() {
   const [location, setLocation] = useState(null);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  const solicitar = useCallback(() => {
     if (!navigator.geolocation) {
-      setError('Geolocalização não é suportada pelo seu navegador');
+      setError('Geolocalização não é suportada pelo seu navegador.');
       return;
     }
-
+    setError(null);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          lat: position.coords.latitude,
-          lon: position.coords.longitude,
-        });
-      },
-      (err) => setError(err.message)
+      ({ coords }) => setLocation({ lat: coords.latitude, lon: coords.longitude }),
+      (err) => setError(MENSAGENS[err.code] ?? err.message),
+      { timeout: 10000, maximumAge: 600000 }
     );
   }, []);
 
-  return { location, error };
+  useEffect(solicitar, [solicitar]);
+
+  return { location, error, solicitar };
 }
 
 export default useGeolocation;
